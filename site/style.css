@@ -23,7 +23,7 @@ button:focus-visible, .graphe:focus-visible { outline: 2px solid var(--s0); outl
 .graphe { position: relative; background: var(--surface); border: 1px solid var(--grille); border-radius: 10px; margin-top: 12px; padding: 8px; min-height: 120px; }
 .graphe svg { display: block; width: 100%; touch-action: pan-y; }
 .graphe text { fill: var(--gris); font-size: 12px; font-variant-numeric: tabular-nums; }
-.graphe text.achat { fill: var(--encre); font-weight: 600; }
+.graphe text.achat { fill: var(--encre); font-weight: 600; stroke: var(--surface); stroke-width: 5px; paint-order: stroke; }
 .vide { padding: 40px 16px; text-align: center; margin: 0 auto; }
 .bulle { position: absolute; top: 12px; pointer-events: none; background: var(--surface); border: 1px solid var(--axe); border-radius: 8px; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
 .bulle div { display: flex; align-items: center; gap: 8px; }
