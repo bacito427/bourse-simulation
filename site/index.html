@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation de bourse</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Simulation de bourse</h1>
+    <p>10 € <strong>fictifs</strong> par mois. Claude choisit ses actions d'après l'actualité, un robot suit des règles fixes, et l'ETF Monde sert de repère.</p>
+    <p class="gris" id="maj">Chargement…</p>
+  </header>
+  <section id="cartes" aria-label="Résumé"></section>
+  <section>
+    <div class="entete">
+      <h2 id="titre-courbe">Qui gagne ?</h2>
+      <div class="boutons" role="group" aria-label="Période">
+        <button type="button" data-periode="direct" aria-pressed="true">Depuis le départ</button>
+        <button type="button" data-periode="passe" aria-pressed="false">Test depuis 2021</button>
+      </div>
+    </div>
+    <p class="gris" id="note-courbe"></p>
+    <div class="graphe" id="courbe"></div>
+    <div class="legende" id="legende"></div>
+  </section>
+  <section>
+    <h2>Ce que Claude a choisi</h2>
+    <p id="resume"></p>
+    <div id="choix"></div>
+  </section>
+  <section>
+    <h2>Achats et ventes</h2>
+    <div class="tableau" id="mouvements"></div>
+  </section>
+  <section>
+    <h2>Anciennes décisions de Claude</h2>
+    <div id="historique"></div>
+  </section>
+  <footer class="gris">Argent fictif, frais simulés de 0,25 % par échange, impôts non comptés. Cours de Yahoo Finance. Ceci n'est pas un conseil pour investir de l'argent réel.</footer>
+</main>
+<script src="page.js"></script>
+</body>
+</html>

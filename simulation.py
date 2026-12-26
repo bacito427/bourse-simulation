@@ -7,6 +7,7 @@ import pandas as pd
 from donnees import charger
 from graphiques import dessiner, image
 from moteur import choisir_tendance, pire_chute, simuler
+from page import ecrire
 
 ICI = Path(__file__).parent
 SORTIE = ICI / "resultats"
@@ -125,6 +126,7 @@ def main() -> None:
     (SORTIE / "simulation.md").write_text(rapport_direct(direct, dernier, decisions) + alerte, encoding="utf-8")
     (SORTIE / "test_passe.md").write_text(rapport_passe(passe, dernier), encoding="utf-8")
     dessiner(SORTIE / "graphiques", prix, direct, passe, decisions, c["debut"])
+    ecrire(ICI / "site" / "donnees.json", prix, direct, passe, decisions, c["debut"])
     courbes(direct).to_csv(SORTIE / "simulation.csv", index_label="Date")
     courbes(passe).to_csv(SORTIE / "test_passe.csv", index_label="Date")
     print((SORTIE / "simulation.md").read_text(encoding="utf-8"))
