@@ -5,6 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 from donnees import charger
+from graphiques import dessiner, image
 from moteur import choisir_tendance, pire_chute, simuler
 
 ICI = Path(__file__).parent
@@ -89,16 +90,20 @@ def explication(decision: dict) -> str:
 def rapport_direct(res: dict, dernier_jour, decisions: list) -> str:
     titre = "# Simulation en cours\n\nArgent **fictif**."
     fin = explication(decisions[-1]) if decisions else ""
+    if decisions and decisions[-1]["choix"]:
+        fin += "\n" + image("actions", "Cours des actions choisies par Claude sur 6 mois") + "\n"
+    courbe = image("performance", "Performance comparée des portefeuilles fictifs")
     if res["Robot"].valeur.empty:
-        return f"{titre} La simulation commencera au prochain jour de bourse.\n\n{fin}"
-    return (f"{titre} Cours du {dernier_jour:%d/%m/%Y}.\n\n{tableau(res)}\n\n{fin}\n"
+        return f"{titre} La simulation commencera au prochain jour de bourse.\n\n{courbe}\n\n{fin}"
+    return (f"{titre} Cours du {dernier_jour:%d/%m/%Y}.\n\n{courbe}\n\n{tableau(res)}\n\n{fin}\n"
             f"{detail('Claude', res['Claude'])}\n{detail('Robot', res['Robot'])}")
 
 
 def rapport_passe(res: dict, dernier_jour) -> str:
     debut = res["Robot"].valeur.index[0]
     return (f"# Test sur le passé\n\nDu {debut:%d/%m/%Y} au {dernier_jour:%d/%m/%Y}, "
-            f"argent **fictif**.\n\n{tableau(res)}\n\n"
+            f"argent **fictif**.\n\n"
+            f"{image('test_passe', 'Valeur des portefeuilles dans le test sur le passé')}\n\n{tableau(res)}\n\n"
             "**À lire avec prudence.** La liste d'actions a été choisie aujourd'hui, en "
             "connaissant déjà les entreprises devenues célèbres. Cela embellit les résultats du "
             "robot et de la liste. Avec d'autres actions, le résultat peut être très différent.\n")
@@ -119,6 +124,7 @@ def main() -> None:
     passe = comparer(prix, c["debut_test_passe"], c)
     (SORTIE / "simulation.md").write_text(rapport_direct(direct, dernier, decisions) + alerte, encoding="utf-8")
     (SORTIE / "test_passe.md").write_text(rapport_passe(passe, dernier), encoding="utf-8")
+    dessiner(SORTIE / "graphiques", prix, direct, passe, decisions, c["debut"])
     courbes(direct).to_csv(SORTIE / "simulation.csv", index_label="Date")
     courbes(passe).to_csv(SORTIE / "test_passe.csv", index_label="Date")
     print((SORTIE / "simulation.md").read_text(encoding="utf-8"))

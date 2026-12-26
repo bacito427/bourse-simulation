@@ -4,6 +4,16 @@ Un robot place **10 € fictifs par mois** sur des actions qui bougent beaucoup.
 
 Claude gère aussi son propre portefeuille fictif, avec les mêmes 10 € par mois.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="resultats/graphiques/performance_sombre.svg">
+  <img alt="Performance comparée des portefeuilles fictifs" src="resultats/graphiques/performance_clair.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="resultats/graphiques/actions_sombre.svg">
+  <img alt="Cours des actions choisies par Claude sur 6 mois" src="resultats/graphiques/actions_clair.svg">
+</picture>
+
 - [Simulation en cours](resultats/simulation.md)
 - [Test sur le passé](resultats/test_passe.md)
 
