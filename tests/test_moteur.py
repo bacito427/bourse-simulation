@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 
@@ -7,6 +8,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from donnees import assembler, lire_reponse
 from moteur import choisir_tendance, pire_chute, simuler
+from simulation import lire_decisions
 
 
 def cours(**colonnes):
@@ -81,3 +83,21 @@ def test_action_retiree_de_la_bourse():
     r = simuler(p, "2025-01-01", 10, 0, lambda h: ["A"] if len(h) < 5 else ["A", "B"])
     assert r.valeur.notna().all() and r.valeur.iloc[-1] == pytest.approx(20)
     assert list(r.positions) == ["B"]
+
+
+def test_decision_appliquee_le_jour_de_bourse_suivant():
+    p = cours(A=[1] * 10, B=[1] * 5 + [2] * 5)
+    d = [("2025-01-01", {"A": 0.4}), ("2025-01-06", {"B": 0.4})]
+    r = simuler(p, "2025-01-02", 10, 0, decisions=d)
+    assert [j["date"] for j in r.journal] == ["2025-01-02", "2025-01-07"]
+    assert r.journal[1]["ventes"] == ["A"] and r.journal[1]["achats"] == ["B"]
+    assert r.verse.iloc[-1] == 10
+    assert r.valeur.iloc[-1] == pytest.approx(6 + 4 * 2)
+
+
+def test_parts_controlees():
+    def texte(part):
+        return json.dumps([{"date": "2025-01-01", "resume": "", "choix": {"A": {"part": part}}}])
+    assert lire_decisions(texte(0.4))
+    with pytest.raises(ValueError):
+        lire_decisions(texte(0.5))

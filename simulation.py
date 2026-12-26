@@ -11,10 +11,26 @@ ICI = Path(__file__).parent
 SORTIE = ICI / "resultats"
 
 
-def comparer(prix: pd.DataFrame, debut: str, c: dict) -> dict:
+def lire_decisions(texte: str) -> list:
+    """Décisions de Claude, de la plus ancienne à la plus récente."""
+    decisions = sorted(json.loads(texte), key=lambda d: d["date"])
+    if len({d["date"] for d in decisions}) != len(decisions):
+        raise ValueError("Deux décisions portent la même date")
+    for d in decisions:
+        pd.Timestamp(d["date"])
+        parts = [c["part"] for c in d["choix"].values()]
+        if any(p <= 0 or p > 0.4 for p in parts) or sum(parts) > 1.000001:
+            raise ValueError(f"Parts incorrectes dans la décision du {d['date']}")
+    return decisions
+
+
+def comparer(prix: pd.DataFrame, debut: str, c: dict, decisions=None) -> dict:
     actions, etf, n = c["actions"], c["etf_monde"], c["nombre_actions"]
     commun = dict(debut=debut, versement=c["versement_mensuel"], cout=c["cout_par_transaction"])
-    return {
+    claude = {} if decisions is None else {"Claude": simuler(
+        prix, decisions=[(d["date"], {t: x["part"] for t, x in d["choix"].items()})
+                         for d in decisions], **commun)}
+    return claude | {
         "Robot": simuler(prix[actions], places=n, **commun,
                          choisir=lambda h: choisir_tendance(h, n, c["jours_tendance"])),
         "Toutes les actions de la liste": simuler(
@@ -57,16 +73,26 @@ def courbes(resultats: dict) -> pd.DataFrame:
     return df.round(4)
 
 
-def rapport_direct(res: dict, dernier_jour) -> str:
-    robot = res["Robot"]
-    if robot.valeur.empty:
-        return ("# Simulation en cours\n\nArgent fictif. La simulation commencera "
-                "au prochain jour de bourse.\n")
-    pos = "\n".join(f"- {t} : {eur(v)}" for t, v in robot.positions.items())
-    return (f"# Simulation en cours\n\nArgent **fictif**. Cours du {dernier_jour:%d/%m/%Y}.\n\n"
-            f"{tableau(res)}\n\n## Ce que le robot possède\n\n{pos}\n"
-            f"- Argent liquide : {eur(robot.liquide)}\n\n"
-            f"## Derniers mouvements du robot\n\n{journal(robot)}\n")
+def detail(nom: str, r) -> str:
+    pos = "\n".join(f"- {t} : {eur(v)}" for t, v in r.positions.items())
+    return (f"## {nom}\n\n**En portefeuille**\n\n{pos}\n- Argent liquide : {eur(r.liquide)}\n\n"
+            f"**Derniers mouvements**\n\n{journal(r)}\n")
+
+
+def explication(decision: dict) -> str:
+    choix = "\n".join(f"- **{t}** ({c['part']:.0%}) : {c['raison']}"
+                      for t, c in decision["choix"].items())
+    return (f"## Dernière décision de Claude ({pd.Timestamp(decision['date']):%d/%m/%Y})\n\n"
+            f"{decision['resume']}\n\n{choix}\n")
+
+
+def rapport_direct(res: dict, dernier_jour, decisions: list) -> str:
+    titre = "# Simulation en cours\n\nArgent **fictif**."
+    fin = explication(decisions[-1]) if decisions else ""
+    if res["Robot"].valeur.empty:
+        return f"{titre} La simulation commencera au prochain jour de bourse.\n\n{fin}"
+    return (f"{titre} Cours du {dernier_jour:%d/%m/%Y}.\n\n{tableau(res)}\n\n{fin}\n"
+            f"{detail('Claude', res['Claude'])}\n{detail('Robot', res['Robot'])}")
 
 
 def rapport_passe(res: dict, dernier_jour) -> str:
@@ -80,16 +106,18 @@ def rapport_passe(res: dict, dernier_jour) -> str:
 
 def main() -> None:
     c = json.loads((ICI / "config.json").read_text(encoding="utf-8"))
-    prix = charger(c)
+    decisions = lire_decisions((ICI / "decisions_claude.json").read_text(encoding="utf-8"))
+    choisies = sorted({t for d in decisions for t in d["choix"]})
+    prix = charger(c, choisies)
     dernier = prix.index[-1]
     if pd.Timestamp.now() - dernier > pd.Timedelta(days=7):
         raise RuntimeError(f"Cours trop anciens : {dernier:%Y-%m-%d}")
-    absentes = [a for a in c["actions"] if pd.isna(prix[a].iloc[-1])]
+    absentes = [a for a in dict.fromkeys(c["actions"] + choisies) if pd.isna(prix[a].iloc[-1])]
     alerte = f"\n**Attention :** plus de cours pour {', '.join(absentes)}.\n" if absentes else ""
     SORTIE.mkdir(exist_ok=True)
-    direct = comparer(prix, c["debut"], c)
+    direct = comparer(prix, c["debut"], c, decisions)
     passe = comparer(prix, c["debut_test_passe"], c)
-    (SORTIE / "simulation.md").write_text(rapport_direct(direct, dernier) + alerte, encoding="utf-8")
+    (SORTIE / "simulation.md").write_text(rapport_direct(direct, dernier, decisions) + alerte, encoding="utf-8")
     (SORTIE / "test_passe.md").write_text(rapport_passe(passe, dernier), encoding="utf-8")
     courbes(direct).to_csv(SORTIE / "simulation.csv", index_label="Date")
     courbes(passe).to_csv(SORTIE / "test_passe.csv", index_label="Date")

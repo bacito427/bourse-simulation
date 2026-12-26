@@ -22,17 +22,22 @@ def choisir_tendance(historique: pd.DataFrame, nombre: int, jours: int) -> list[
     return list(hausse[hausse > 0].nlargest(nombre).index)
 
 
-def simuler(prix, debut, versement, cout, choisir, places=None) -> Resultat:
+def simuler(prix, debut, versement, cout, choisir=None, places=None,
+            decisions=None) -> Resultat:
     """Le premier jour de bourse de chaque mois : versement, puis rééquilibrage.
 
     Le choix utilise les cours de la veille et l'achat se fait au cours du jour,
     pour ne jamais utiliser une information du futur. `choisir` reçoit les cours
     jusqu'à la veille. Avec `places`, chaque choix reçoit 1/places du total et
     les places vides restent en argent liquide.
+
+    Avec `decisions` (liste de couples date, {action: part du total}), c'est la
+    dernière décision prise avant le jour même qui compte. Une nouvelle décision
+    déclenche un rééquilibrage dès le jour de bourse suivant.
     """
     parts, liquide, verse, niveau = {}, 0.0, 0.0, 1.0
     valeurs, versements, indices, journal = {}, {}, {}, []
-    mois, precedente = None, None
+    mois, precedente, appliquee = None, None, None
     connus = prix.ffill()  # une action retirée de la bourse garde son dernier cours jusqu'à la vente
 
     for i, jour in enumerate(prix.index):
@@ -44,17 +49,26 @@ def simuler(prix, debut, versement, cout, choisir, places=None) -> Resultat:
             niveau *= avant / precedente
         apres = avant
 
-        if (jour.year, jour.month) != mois:
-            mois = (jour.year, jour.month)
-            verse += versement
-            total = avant + versement
-            choix = [t for t in choisir(prix.iloc[:i]) if pd.notna(prix.iloc[i][t])]
-            div = places or max(len(choix), 1)
+        nouveau_mois = (jour.year, jour.month) != mois
+        decision = max((d for d in decisions or [] if pd.Timestamp(d[0]) < jour),
+                       key=lambda d: d[0], default=None)
+        if nouveau_mois or decision != appliquee:
+            mois, appliquee = (jour.year, jour.month), decision
+            apport = versement if nouveau_mois else 0.0
+            verse += apport
+            total = avant + apport
+            if decisions is None:
+                noms = [t for t in choisir(prix.iloc[:i]) if pd.notna(prix.iloc[i][t])]
+                cibles = {t: 1 / (places or len(noms)) for t in noms}
+            else:
+                cibles = {t: p for t, p in (decision[1] if decision else {}).items()
+                          if pd.notna(prix.iloc[i][t])}
+            choix = list(cibles)
             anciennes = {t: n * cours[t] for t, n in parts.items()}
 
             def frais_pour(net):
                 return cout * sum(
-                    abs((net / div if t in choix else 0.0) - anciennes.get(t, 0.0))
+                    abs(net * cibles.get(t, 0.0) - anciennes.get(t, 0.0))
                     for t in set(choix) | set(anciennes))
 
             # Les frais dépendent des montants échangés, eux-mêmes réduits par les frais.
@@ -62,7 +76,7 @@ def simuler(prix, debut, versement, cout, choisir, places=None) -> Resultat:
             for _ in range(50):
                 net = total - frais_pour(net)
             frais = total - net
-            nouvelles = {t: net / div for t in choix}
+            nouvelles = {t: net * p for t, p in cibles.items()}
             liquide = net - sum(nouvelles.values())
             parts = {t: v / cours[t] for t, v in nouvelles.items()}
             apres = net
