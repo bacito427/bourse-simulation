@@ -19,6 +19,9 @@ def bloc(res: dict, pas: int = 1) -> dict:
             "valeur": arrondir(r.valeur.iloc[garder], 2),
             "performance": arrondir((r.indice.iloc[garder] - 1) * 100, 2),
             "positions": {t: round(float(v), 2) for t, v in r.positions.items()},
+            "achats": {t: {"date": a["date"], "premier": round(a["premier"], 2),
+                           "prix": round(a["prix"], 2)}
+                       for t, a in r.achats.items()},
             "liquide": round(r.liquide, 2),
             "mouvements": r.journal[-24:],
         } for nom, r in res.items()},

@@ -34,7 +34,7 @@ function graduations(min, max) {
   return r;
 }
 
-function tracer(boite, dates, series, unite, hauteur) {
+function tracer(boite, dates, series, unite, hauteur, achat) {
   boite.replaceChildren();
   const L = Math.max(boite.clientWidth - 18, 240), H = hauteur, g = 62, d = 14, h = 12, b = 26;
   const valeurs = Object.values(series).flat().filter(v => v !== null);
@@ -68,6 +68,12 @@ function tracer(boite, dates, series, unite, hauteur) {
     s.append(svg("path", { d: trace, fill: "none", stroke: c, "stroke-width": 2, "stroke-linejoin": "round",
       "stroke-dasharray": nom === "Argent versé" ? "5 4" : "none" }));
     if (n < 10) v.forEach((p, i) => p !== null && s.append(svg("circle", { cx: x(i), cy: y(p), r: 4, fill: c, stroke: "var(--surface)", "stroke-width": 1.5 })));
+  }
+  const iAchat = achat ? dates.indexOf(achat.date) : -1;
+  if (iAchat >= 0) {
+    const v = Object.values(series)[0][iAchat], gauche = iAchat > n / 2;
+    s.append(svg("circle", { cx: x(iAchat), cy: y(v), r: 5, fill: "var(--surface)", stroke: "var(--encre)", "stroke-width": 2 }),
+      svg("text", { x: x(iAchat) + (gauche ? -10 : 10), y: y(v) + (y(v) < H / 2 ? 18 : -10), "text-anchor": gauche ? "end" : "start", class: "achat" }, "Achat"));
   }
   const curseur = svg("line", { y1: h, y2: H - b, stroke: "var(--axe)", visibility: "hidden" });
   s.append(curseur);
@@ -138,31 +144,39 @@ function choix() {
   if (!decision) { $("resume").textContent = "Aucune décision pour l'instant."; return; }
   $("resume").textContent = `${date(decision.date)} : ${decision.resume}`;
   const aTracer = [];
-  const tenues = donnees.direct.portefeuilles.Claude.positions;
+  const { positions: tenues, achats } = donnees.direct.portefeuilles.Claude;
   for (const [t, c] of Object.entries(decision.choix)) {
     const v = donnees.cours.actions[t], connus = v.filter(p => p !== null), bloc = el("article");
-    const evolution = connus.length ? ` · ${pourcent((connus.at(-1) / connus[0] - 1) * 100, 0)} en 6 mois` : "";
+    const evolution = connus.length ? ` · Cours : ${euros(connus.at(-1))}, ${pourcent((connus.at(-1) / connus[0] - 1) * 100, 0)} en 6 mois` : "";
     const boite = el("div", undefined, "graphe");
-    bloc.append(el("h3", `${t} · ${nombre(c.part * 100, 0)} %`),
-      el("span", (t in tenues ? `${euros(tenues[t])} en portefeuille` : "Achat au prochain jour de bourse") + evolution, "gris"),
+    const a = t in tenues ? achats[t] : null;
+    let ligne = "Pas encore achetée : achat à la clôture du prochain jour de bourse, vers 22 h.";
+    if (a) {
+      const gain = connus.length ? ` Gain ou perte : ${pourcent((connus.at(-1) / a.prix - 1) * 100)}.` : "";
+      ligne = a.premier === a.prix
+        ? `Achetée le ${date(a.date)} vers 22 h, à ${euros(a.prix)} l'action.${gain}`
+        : `Premier achat le ${date(a.date)} vers 22 h, à ${euros(a.premier)} l'action. Prix moyen avec les achats suivants : ${euros(a.prix)}.${gain}`;
+    }
+    bloc.append(el("h3", `${t} · ${nombre(c.part * 100, 0)} %`), el("p", ligne),
+      el("span", (t in tenues ? `${euros(tenues[t])} en portefeuille` : "Pas encore en portefeuille") + evolution, "gris"),
       boite, el("p", c.raison));
     $("choix").append(bloc);
-    if (connus.length) aTracer.push([boite, { [t]: v }]);
+    if (connus.length) aTracer.push([boite, { [t]: v }, a]);
   }
   // Une fois tous les blocs en place, leur largeur est la bonne.
-  for (const [boite, serie] of aTracer) tracer(boite, donnees.cours.dates, serie, euros, 170);
+  for (const [boite, serie, a] of aTracer) tracer(boite, donnees.cours.dates, serie, euros, 170, a);
 }
 
 function mouvements() {
-  const lignes = ["Claude", "Robot"].flatMap(nom => donnees.direct.portefeuilles[nom].mouvements.map(m => ({ nom, ...m })))
+  const lignes = ["Claude", "Robot"].flatMap(nom => donnees.direct.portefeuilles[nom].mouvements.flatMap(m => m.ordres.map(o => ({ nom, date: m.date, ...o }))))
     .sort((a, b) => b.date.localeCompare(a.date));
   if (!lignes.length) { $("mouvements").replaceChildren(el("p", "Aucun achat pour l'instant.", "gris")); return; }
   const table = el("table"), tete = el("tr");
-  tete.append(...["Date", "Qui", "Achats", "Ventes", "Gardées", "Frais"].map(t => el("th", t)));
+  tete.append(...["Date", "Qui", "Sens", "Action", "Prix de l'action", "Montant"].map(t => el("th", t)));
   table.append(tete);
   for (const m of lignes) {
     const r = el("tr");
-    r.append(...[date(m.date), m.nom, m.achats.join(", ") || "-", m.ventes.join(", ") || "-", m.gardees.join(", ") || "-", euros(m.frais)].map(t => el("td", t)));
+    r.append(...[date(m.date), m.nom, m.sens, m.action, euros(m.cours), euros(m.montant)].map(t => el("td", t)));
     table.append(r);
   }
   $("mouvements").replaceChildren(table);

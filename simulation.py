@@ -76,7 +76,10 @@ def courbes(resultats: dict) -> pd.DataFrame:
 
 
 def detail(nom: str, r) -> str:
-    pos = "\n".join(f"- {t} : {eur(v)}" for t, v in r.positions.items())
+    pos = "\n".join(
+        f"- {t} : {eur(v)}, premier achat le {pd.Timestamp(r.achats[t]['date']):%d/%m/%Y} "
+        f"à {eur(r.achats[t]['premier'])}, prix moyen payé {eur(r.achats[t]['prix'])}"
+        for t, v in r.positions.items())
     return (f"## {nom}\n\n**En portefeuille**\n\n{pos}\n- Argent liquide : {eur(r.liquide)}\n\n"
             f"**Derniers mouvements**\n\n{journal(r)}\n")
 

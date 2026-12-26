@@ -12,6 +12,7 @@ class Resultat:
     positions: dict
     liquide: float
     journal: list = field(default_factory=list)
+    achats: dict = field(default_factory=dict)  # date et prix moyen des actions détenues
 
 
 def choisir_tendance(historique: pd.DataFrame, nombre: int, jours: int) -> list[str]:
@@ -36,6 +37,7 @@ def simuler(prix, debut, versement, cout, choisir=None, places=None,
     déclenche un rééquilibrage dès le jour de bourse suivant.
     """
     parts, liquide, verse, niveau = {}, 0.0, 0.0, 1.0
+    achats = {}
     valeurs, versements, indices, journal = {}, {}, {}, []
     mois, precedente, appliquee = None, None, None
     connus = prix.ffill()  # une action retirée de la bourse garde son dernier cours jusqu'à la vente
@@ -78,7 +80,21 @@ def simuler(prix, debut, versement, cout, choisir=None, places=None,
             frais = total - net
             nouvelles = {t: net * p for t, p in cibles.items()}
             liquide = net - sum(nouvelles.values())
-            parts = {t: v / cours[t] for t, v in nouvelles.items()}
+            anciennes_parts, parts = parts, {t: v / cours[t] for t, v in nouvelles.items()}
+            ordres = []
+            for t in sorted(set(parts) | set(anciennes_parts)):
+                avant_t, apres_t = anciennes_parts.get(t, 0.0), parts.get(t, 0.0)
+                montant = (apres_t - avant_t) * cours[t]
+                if abs(montant) >= 0.005:
+                    ordres.append({"action": t, "sens": "Achat" if montant > 0 else "Vente",
+                                   "cours": float(cours[t]), "montant": float(abs(montant))})
+                if not apres_t:
+                    achats.pop(t, None)
+                elif not avant_t:
+                    achats[t] = {"date": jour.date().isoformat(), "premier": float(cours[t]),
+                                 "prix": float(cours[t])}
+                elif montant > 0:  # renforcement : le prix d'achat devient une moyenne
+                    achats[t]["prix"] = float((achats[t]["prix"] * avant_t + montant) / apres_t)
             apres = net
             niveau *= apres / total
             journal.append({
@@ -87,6 +103,7 @@ def simuler(prix, debut, versement, cout, choisir=None, places=None,
                 "ventes": sorted(set(anciennes) - set(choix)),
                 "gardees": sorted(set(choix) & set(anciennes)),
                 "frais": frais,
+                "ordres": ordres,
             })
 
         valeurs[jour], versements[jour], indices[jour] = apres, verse, niveau
@@ -96,7 +113,7 @@ def simuler(prix, debut, versement, cout, choisir=None, places=None,
     return Resultat(
         pd.Series(valeurs, dtype=float), pd.Series(versements, dtype=float),
         pd.Series(indices, dtype=float),
-        {t: n * derniers[t] for t, n in parts.items()}, liquide, journal)
+        {t: n * derniers[t] for t, n in parts.items()}, liquide, journal, achats)
 
 
 def pire_chute(indice: pd.Series) -> float:

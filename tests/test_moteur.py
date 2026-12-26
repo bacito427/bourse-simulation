@@ -101,3 +101,22 @@ def test_parts_controlees():
     assert lire_decisions(texte(0.4))
     with pytest.raises(ValueError):
         lire_decisions(texte(0.5))
+
+
+def test_date_et_prix_d_achat():
+    p = cours(A=[1] * 23 + [2] * 5)  # premier février : le cours a doublé
+    r = simuler(p, "2025-01-01", 10, 0, lambda h: ["A"])
+    # 10 actions à 1 €, puis 5 à 2 € : prix moyen de 20 / 15.
+    assert r.achats["A"] == {"date": "2025-01-01", "premier": 1.0,
+                             "prix": pytest.approx(20 / 15)}
+    assert r.journal[1]["ordres"] == [
+        {"action": "A", "sens": "Achat", "cours": 2.0, "montant": pytest.approx(10)}]
+
+
+def test_action_vendue_puis_rachetee():
+    p = cours(A=[1] * 5 + [3] * 5, B=[1] * 10)
+    d = [("2024-12-31", {"A": 0.4}), ("2025-01-02", {"B": 0.4}), ("2025-01-08", {"A": 0.4})]
+    r = simuler(p, "2025-01-01", 10, 0, decisions=d)
+    assert list(r.achats) == ["A"] and r.achats["A"] == {"date": "2025-01-09", "premier": 3.0,
+                                                            "prix": 3.0}
+    assert [o["sens"] for o in r.journal[1]["ordres"]] == ["Vente", "Achat"]
