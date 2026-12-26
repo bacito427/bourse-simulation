@@ -1,0 +1,12 @@
+{
+  "debut": "2026-12-28",
+  "debut_test_passe": "2021-01-04",
+  "versement_mensuel": 10.0,
+  "nombre_actions": 3,
+  "jours_tendance": 126,
+  "cout_par_transaction": 0.0025,
+  "actions": ["NVDA", "TSLA", "AMD", "PLTR", "COIN", "MSTR", "SHOP", "NFLX", "META", "MU",
+              "SMCI", "SNAP", "PYPL", "UBER", "ABNB", "INTC", "BA", "NKE", "MRNA"],
+  "etf_monde": "IWDA.AS",
+  "taux_change": "EURUSD=X"
+}
