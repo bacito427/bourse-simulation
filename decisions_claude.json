@@ -20,5 +20,27 @@
         "raison": "L'agence américaine du médicament doit se prononcer sur le vaccin anticancer de Moderna le 28 juin 2027. Risque : l'action a déjà été multipliée par 8 en un an, un refus ferait très mal."
       }
     }
+  },
+  {
+    "date": "2026-12-27",
+    "resume": "Même portefeuille, avec moins de Moderna. Les 10 % libérés restent en argent liquide, car la banque centrale américaine monte ses taux et le marché reste agité.",
+    "choix": {
+      "META": {
+        "part": 0.3,
+        "raison": "L'action est au plus haut et plusieurs grandes banques, dont JPMorgan, en font une favorite pour 2027. Risque : des dépenses énormes dans l'intelligence artificielle."
+      },
+      "AVGO": {
+        "part": 0.25,
+        "raison": "Broadcom vient de relever son objectif de ventes de puces pour l'intelligence artificielle. Risque : ses marges baissent et tout le secteur des puces est secoué."
+      },
+      "SHOP": {
+        "part": 0.25,
+        "raison": "Shopify profite des achats faits avec des assistants IA pendant les fêtes. Risque : l'action a déjà pris près de 40 % en un mois."
+      },
+      "MRNA": {
+        "part": 0.1,
+        "raison": "La décision sur son vaccin anticancer est attendue le 28 juin 2027. Part réduite de moitié : Deutsche Bank conseille de vendre, et l'objectif moyen des analystes est sous le cours actuel."
+      }
+    }
   }
 ]
