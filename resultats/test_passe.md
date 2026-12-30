@@ -1,6 +1,6 @@
 # Test sur le passé
 
-Du 04/01/2021 au 28/12/2026, argent **fictif**.
+Du 04/01/2021 au 29/12/2026, argent **fictif**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="graphiques/test_passe_sombre.svg">
@@ -9,8 +9,8 @@ Du 04/01/2021 au 28/12/2026, argent **fictif**.
 
 | Portefeuille | Versé | Valeur | Gain ou perte | Performance* | Pire chute |
 |---|---:|---:|---:|---:|---:|
-| Robot | 720,00 € | 5967,42 € | 5247,42 € (+728,8 %) | +1877,7 % | -46,2 % |
-| Toutes les actions de la liste | 720,00 € | 1777,17 € | 1057,17 € (+146,8 %) | +275,9 % | -51,9 % |
+| Robot | 720,00 € | 6104,07 € | 5384,07 € (+747,8 %) | +1923,0 % | -46,2 % |
+| Toutes les actions de la liste | 720,00 € | 1767,54 € | 1047,54 € (+145,5 %) | +273,8 % | -51,9 % |
 | ETF Monde | 720,00 € | 1115,83 € | 395,83 € (+55,0 %) | +120,6 % | -21,6 % |
 
 *Performance de la stratégie sans l'effet des versements.
