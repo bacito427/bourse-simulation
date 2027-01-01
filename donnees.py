@@ -47,7 +47,7 @@ def assembler(series: dict, actions: list, etf: str, change: str) -> pd.DataFram
 
 def charger(config: dict, en_plus=()) -> pd.DataFrame:
     debut = pd.Timestamp(config["debut_test_passe"], tz="UTC") - pd.Timedelta(days=400)
-    actions = config["actions"] + [a for a in en_plus if a not in config["actions"]]
+    actions = config["actions"] + [a for a in dict.fromkeys(en_plus) if a not in config["actions"]]
     symboles = actions + [config["etf_monde"], config["taux_change"]]
     with ThreadPoolExecutor(4) as groupe:
         series = dict(zip(symboles, groupe.map(lambda s: telecharger(s, debut), symboles)))

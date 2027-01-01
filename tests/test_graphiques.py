@@ -23,6 +23,17 @@ def test_graphiques_quel_que_soit_le_nombre_de_jours(tmp_path, debut):
     assert len(list(tmp_path.glob("*.svg"))) == 6
 
 
+def test_nouvelles_regles_sans_reecrire_le_passe():
+    index = pd.bdate_range("2025-01-01", "2025-03-31")
+    prix = pd.DataFrame({n: range(k, k + len(index)) for k, n in enumerate("ABE", 1)},
+                        index=index, dtype=float)
+    c = CONFIG | {"actions": ["B"], "regles_avant": {
+        "jusqu_a_la_cloture_du": "2025-02-27", "jours_tendance": 5, "actions": ["A"]}}
+    robot = comparer(prix, "2025-02-03", c, [])["Robot"]
+    assert [j["achats"] for j in robot.journal] == [["A"], ["B"]]
+    assert comparer(prix, "2025-02-03", c)["Robot"].journal[0]["achats"] == ["B"]
+
+
 def test_etiquettes_ecartees():
     a, b, c = ecarter([1.0, 1.0, 5.0], 1.0)
     assert abs(a - b) == pytest.approx(1) and c == 5

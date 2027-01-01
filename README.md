@@ -21,7 +21,9 @@ Claude gère aussi son propre portefeuille fictif, avec les mêmes 10 € par mo
 
 ## Comment le robot décide
 
-Au premier jour de bourse de chaque mois, il ajoute 10 €, puis répartit le tout entre les 3 actions de la liste qui ont le plus monté sur environ 6 mois. S'il y en a moins de 3 en hausse, il garde le reste en argent liquide. C'est une stratégie de **tendance** (momentum en anglais) : on parie que ce qui monte continue un peu de monter.
+Au premier jour de bourse de chaque mois, il ajoute 10 €, puis répartit le tout entre les 3 actions de la liste dont le **score de tendance** est le plus élevé. Ce score est la moyenne des hausses sur environ 4, 6 et 8 mois. S'il y a moins de 3 scores positifs, il garde le reste en argent liquide. C'est une stratégie de **tendance** (momentum en anglais) : on parie que ce qui monte continue un peu de monter.
+
+Ces règles et la liste de 76 actions s'appliquent depuis janvier 2027. Les achats du 28/12/2026 gardent les anciennes règles (19 actions, hausse sur 6 mois), rangées dans `regles_avant` de `config.json`.
 
 On le compare à deux façons simples d'investir les mêmes 10 € : un **ETF Monde** (un panier de plus de 1 000 entreprises) et toutes les actions de la liste à parts égales.
 
@@ -36,8 +38,20 @@ Claude n'apparaît pas dans le test sur le passé : il pourrait déjà connaîtr
 - Le robot suit des règles fixes. Seul le portefeuille « Claude » dépend de l'actualité.
 - La simulation compte 0,25 % de frais par achat ou vente, et suppose qu'on peut acheter des morceaux d'action. Les impôts ne sont pas comptés.
 - Les cours viennent de Yahoo Finance, une source gratuite et non officielle qui peut tomber en panne.
-- L'historique est recalculé à chaque passage avec les règles de `config.json`. Changer ces règles change donc aussi le passé affiché.
+- L'historique est recalculé à chaque passage avec les règles de `config.json`. Pour changer de règles sans réécrire le passé, il faut ranger les anciennes dans `regles_avant`.
 
-## Le même robot avec une autre liste
+## Que valent les nouvelles règles ?
 
-Test fait une seule fois, le 26/12/2026, sur 30 actions populaires fin 2020 (Zoom, Peloton, Beyond Meat, Tesla, Nvidia...). Avec les mêmes règles et 720 € versés depuis janvier 2021, le robot finit à 919 €, contre 1 114 € pour l'ETF Monde, avec une chute de 61 % en route. Le très beau résultat du test sur le passé vient donc beaucoup du choix de la liste.
+Vérification du 01/01/2027, avec 10 € par mois et les mêmes 3 actions au maximum :
+
+| Portefeuille | 2021-2023 (360 € versés) | 2024-2026 (360 € versés) |
+|---|---:|---:|
+| Nouveau robot, 76 actions | 729 € | 1 392 € |
+| Ancienne règle de 6 mois, 76 actions | 888 € | 977 € |
+| Nouveau robot, 30 actions populaires fin 2020 | 458 € | 319 € |
+| Nouveau robot, sans Palantir, Micron et Western Digital | non mesuré | 380 € |
+| ETF Monde | 408 € | 454 € |
+
+- Sur 2021-2023, l'ancienne règle faisait mieux. Le nouveau réglage n'aurait donc pas été choisi avec ces seules années.
+- Presque toute l'avance de 2024-2026 vient de trois actions.
+- La liste a été écrite en 2027, en connaissant déjà la suite. Seule la simulation en cours pourra départager les portefeuilles.

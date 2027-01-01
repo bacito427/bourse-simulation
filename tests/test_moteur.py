@@ -58,6 +58,16 @@ def test_tendance_ignore_les_baisses():
     assert choisir_tendance(h, 3, 5) == []
 
 
+def test_tendance_plusieurs_fenetres():
+    # A monte surtout en fin de période, B monte plus tôt mais moins fort au total.
+    # Moyenne des fenêtres 2 et 5 : A 2,0 €, B 1,57 €, C baisse.
+    h = cours(A=[1, 1, 1, 1, 2, 4], B=[1, 2, 2.5, 3, 3.5, 4], C=[2, 2, 2, 2, 1.5, 1])
+    assert choisir_tendance(h, 2, [2, 5]) == ["A", "B"]
+    assert choisir_tendance(h, 1, [2, 5]) == ["A"]
+    # historique trop court pour la plus longue fenêtre : rien
+    assert choisir_tendance(h, 3, [10, 20]) == []
+
+
 def test_pire_chute():
     assert pire_chute(pd.Series([1, 2, 1, 3])) == pytest.approx(-0.5)
     assert pire_chute(pd.Series([0.9, 0.8])) == pytest.approx(-0.2)

@@ -15,11 +15,16 @@ class Resultat:
     achats: dict = field(default_factory=dict)  # date et prix moyen des actions détenues
 
 
-def choisir_tendance(historique: pd.DataFrame, nombre: int, jours: int) -> list[str]:
-    """Les actions qui ont le plus monté sur la période, seulement si elles ont monté."""
-    if len(historique) <= jours:
+def choisir_tendance(historique: pd.DataFrame, nombre: int, jours) -> list[str]:
+    """Les actions qui ont le plus monté, classées par la moyenne de plusieurs
+    fenêtres (ex. 4, 6 et 8 mois). Avec une seule fenêtre, se comporte comme avant.
+    Seulement les titres en hausse sur le score moyen."""
+    if isinstance(jours, int):
+        jours = [jours]
+    if any(len(historique) <= j for j in jours):
         return []
-    hausse = (historique.iloc[-1] / historique.iloc[-1 - jours] - 1).dropna()
+    hausse = sum((historique.iloc[-1] / historique.iloc[-1 - j] - 1).dropna()
+                 for j in jours) / len(jours)
     return list(hausse[hausse > 0].nlargest(nombre).index)
 
 

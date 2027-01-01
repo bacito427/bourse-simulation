@@ -26,18 +26,33 @@ def lire_decisions(texte: str) -> list:
     return decisions
 
 
+def regles(c: dict, historique: pd.DataFrame, en_direct: bool) -> dict:
+    """Règles du robot à cette date : un changement ne réécrit jamais les achats passés."""
+    avant = c.get("regles_avant")
+    if en_direct and avant and len(historique) \
+            and historique.index[-1] <= pd.Timestamp(avant["jusqu_a_la_cloture_du"]):
+        return avant
+    return c
+
+
 def comparer(prix: pd.DataFrame, debut: str, c: dict, decisions=None) -> dict:
-    actions, etf, n = c["actions"], c["etf_monde"], c["nombre_actions"]
+    etf, n, en_direct = c["etf_monde"], c["nombre_actions"], decisions is not None
+    titres = prix.drop(columns=etf)
+
+    def robot(h):
+        r = regles(c, h, en_direct)
+        return choisir_tendance(h[r["actions"]], n, r["jours_tendance"])
+
+    def liste(h):
+        return list(h[regles(c, h, en_direct)["actions"]].iloc[-1].dropna().index) if len(h) else []
+
     commun = dict(debut=debut, versement=c["versement_mensuel"], cout=c["cout_par_transaction"])
     claude = {} if decisions is None else {"Claude": simuler(
         prix, decisions=[(d["date"], {t: x["part"] for t, x in d["choix"].items()})
                          for d in decisions], **commun)}
     return claude | {
-        "Robot": simuler(prix[actions], places=n, **commun,
-                         choisir=lambda h: choisir_tendance(h, n, c["jours_tendance"])),
-        "Toutes les actions de la liste": simuler(
-            prix[actions], choisir=lambda h: list(h.iloc[-1].dropna().index) if len(h) else [],
-            **commun),
+        "Robot": simuler(titres, places=n, **commun, choisir=robot),
+        "Toutes les actions de la liste": simuler(titres, choisir=liste, **commun),
         "ETF Monde": simuler(prix[[etf]], choisir=lambda h: [etf], **commun),
     }
 
@@ -117,7 +132,7 @@ def main() -> None:
     c = json.loads((ICI / "config.json").read_text(encoding="utf-8"))
     decisions = lire_decisions((ICI / "decisions_claude.json").read_text(encoding="utf-8"))
     choisies = sorted({t for d in decisions for t in d["choix"]})
-    prix = charger(c, choisies)
+    prix = charger(c, choisies + c.get("regles_avant", {}).get("actions", []))
     dernier = prix.index[-1]
     if pd.Timestamp.now() - dernier > pd.Timedelta(days=7):
         raise RuntimeError(f"Cours trop anciens : {dernier:%Y-%m-%d}")

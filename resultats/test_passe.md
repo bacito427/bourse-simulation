@@ -9,9 +9,9 @@ Du 04/01/2021 au 31/12/2026, argent **fictif**.
 
 | Portefeuille | Versé | Valeur | Gain ou perte | Performance* | Pire chute |
 |---|---:|---:|---:|---:|---:|
-| Robot | 720,00 € | 6069,62 € | 5349,62 € (+743,0 %) | +1911,5 % | -46,2 % |
-| Toutes les actions de la liste | 720,00 € | 1753,55 € | 1033,55 € (+143,5 %) | +270,9 % | -51,9 % |
-| ETF Monde | 720,00 € | 1117,85 € | 397,85 € (+55,3 %) | +121,0 % | -21,6 % |
+| Robot | 720,00 € | 6869,34 € | 6149,34 € (+854,1 %) | +2077,2 % | -51,0 % |
+| Toutes les actions de la liste | 720,00 € | 1300,93 € | 580,93 € (+80,7 %) | +167,7 % | -22,9 % |
+| ETF Monde | 720,00 € | 1111,78 € | 391,78 € (+54,4 %) | +119,8 % | -21,6 % |
 
 *Performance de la stratégie sans l'effet des versements.
 

@@ -3,10 +3,22 @@
   "debut_test_passe": "2021-01-04",
   "versement_mensuel": 10.0,
   "nombre_actions": 3,
-  "jours_tendance": 126,
+  "jours_tendance": [84, 126, 168],
   "cout_par_transaction": 0.0025,
-  "actions": ["NVDA", "TSLA", "AMD", "PLTR", "COIN", "MSTR", "SHOP", "NFLX", "META", "MU",
-              "SMCI", "SNAP", "PYPL", "UBER", "ABNB", "INTC", "BA", "NKE", "MRNA"],
+  "actions": ["AAPL", "ABBV", "ABNB", "ABT", "ADBE", "AMD", "AMGN", "AMZN", "BA", "BKNG",
+              "BRK-B", "CAT", "CHTR", "CMCSA", "COIN", "COST", "CRM", "CSCO", "CVS", "CVX",
+              "DDOG", "DE", "DHR", "DIS", "EBAY", "F", "FDX", "GE", "GM", "GOOGL",
+              "GPN", "HD", "INTC", "JNJ", "JPM", "KHC", "KO", "LLY", "LOW", "MA",
+              "MAR", "MCD", "MDLZ", "META", "MO", "MRK", "MSFT", "MU", "NET", "NFLX",
+              "NKE", "NTAP", "NVDA", "PEP", "PFE", "PG", "PLTR", "PYPL", "SBUX", "SNOW",
+              "SPGI", "T", "TGT", "TSLA", "TWLO", "TXN", "UBER", "UNH", "UPS", "V",
+              "VRSN", "WDC", "WM", "WMT", "XOM", "ZM"],
+  "regles_avant": {
+    "jusqu_a_la_cloture_du": "2026-12-30",
+    "jours_tendance": 126,
+    "actions": ["NVDA", "TSLA", "AMD", "PLTR", "COIN", "MSTR", "SHOP", "NFLX", "META", "MU",
+                  "SMCI", "SNAP", "PYPL", "UBER", "ABNB", "INTC", "BA", "NKE", "MRNA"]
+  },
   "etf_monde": "IWDA.AS",
   "taux_change": "EURUSD=X"
 }

@@ -12,18 +12,17 @@ Argent **fictif**. Cours du 31/12/2026.
 | Claude | 10,00 € | 9,89 € | -0,11 € (-1,1 %) | -1,1 % | -1,4 % |
 | Robot | 10,00 € | 10,36 € | 0,36 € (+3,6 %) | +3,6 % | -1,4 % |
 | Toutes les actions de la liste | 10,00 € | 9,84 € | -0,16 € (-1,6 %) | -1,6 % | -1,6 % |
-| ETF Monde | 10,00 € | 9,99 € | -0,01 € (-0,1 %) | -0,1 % | -0,2 % |
+| ETF Monde | 10,00 € | 9,94 € | -0,06 € (-0,6 %) | -0,6 % | -0,6 % |
 
 *Performance de la stratégie sans l'effet des versements.
 
-## Dernière décision de Claude (27/12/2026)
+## Dernière décision de Claude (01/01/2027)
 
-Même portefeuille, avec moins de Moderna. Les 10 % libérés restent en argent liquide, car la banque centrale américaine monte ses taux et le marché reste agité.
+Nouveau portefeuille proposé dans la mise à jour du projet du 1er janvier : trois actions en forte tendance, dont une hors de la technologie. Aucun argent liquide n'est gardé.
 
-- **META** (30%) : L'action est au plus haut et plusieurs grandes banques, dont JPMorgan, en font une favorite pour 2027. Risque : des dépenses énormes dans l'intelligence artificielle.
-- **AVGO** (25%) : Broadcom vient de relever son objectif de ventes de puces pour l'intelligence artificielle. Risque : ses marges baissent et tout le secteur des puces est secoué.
-- **SHOP** (25%) : Shopify profite des achats faits avec des assistants IA pendant les fêtes. Risque : l'action a déjà pris près de 40 % en un mois.
-- **MRNA** (10%) : La décision sur son vaccin anticancer est attendue le 28 juin 2027. Part réduite de moitié : Deutsche Bank conseille de vendre, et l'objectif moyen des analystes est sous le cours actuel.
+- **NET** (40%) : Cloudflare a la plus forte tendance de la nouvelle liste : +82 % en 6 mois. Risque : c'est la plus grosse part, et après une telle hausse une déception coûterait cher.
+- **PLTR** (35%) : Palantir suit la même tendance : +75 % en 6 mois. Risque : l'action est très chère par rapport à ses bénéfices.
+- **LLY** (25%) : Eli Lilly, portée par ses traitements contre l'obésité, ne dépend pas de l'intelligence artificielle. Risque : l'action a baissé de 1 % sur le dernier mois.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="graphiques/actions_sombre.svg">
